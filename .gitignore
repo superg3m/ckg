@@ -34,10 +34,13 @@
 #Debug Info
 *.pdb
 
-compilation_errors.txt
 c_build/
 build_cl/
-example/cl/
 build_gcc/
-example/gcc/
+build_clang/
+
+example/build_cl/
+example/build_gcc/
+example/build_clang/
+
 c_build_dependency_cache_*.json

@@ -1,7 +1,7 @@
 #include "../../ckg.h"
 
 void test_serialization() {
-    const char* filename = "test_serialization.txt";
+    const char* filename = "test_serialization.bin";
 
     CKG_StringView* original_vec = NULL;
 
