@@ -372,6 +372,19 @@ void test_struct_mutation() {
     CKG_LOG_SUCCESS("Struct mutation test passed!\n");
 }
 
+void test_char_star() {
+    CKG_HashMap(int, char*)* map = NULLPTR;
+    ckg_hashmap_init_siphash(map, int, char*);
+
+    ckg_hashmap_put(map, 1, "wow");
+
+    char* value = ckg_hashmap_get(map, 1);
+    ckg_assert(ckg_str_equal(value, ckg_cstr_length(value), CKG_LIT_ARG("wow")));
+
+    ckg_hashmap_free(map);
+    CKG_LOG_SUCCESS("char* test passed!\n");
+}
+
 // Combine all tests here
 void ckg_hashmap_test() {
     // DebugMap m = {0};
@@ -391,4 +404,5 @@ void ckg_hashmap_test() {
     test_overwrite_same_key();
     test_string_edge_cases();
     test_struct_mutation();
+    test_char_star();
 }
