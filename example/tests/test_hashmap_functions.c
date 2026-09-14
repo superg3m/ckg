@@ -385,6 +385,33 @@ void test_char_star() {
     CKG_LOG_SUCCESS("char* test passed!\n");
 }
 
+void how_to_iterate_the_map() {
+    CKG_HashMap(int, char*)* map = NULLPTR;
+    ckg_hashmap_init_siphash(map, int, char*);
+
+    ckg_hashmap_put(map, 0, "wow");
+    ckg_hashmap_put(map, 1, "wow2");
+    ckg_hashmap_put(map, 2, "wow3");
+
+    ckg_hashmap_iterator(map, int, char*, {
+        CKG_LOG_DEBUG("Key: %d | Value: %s\n", key, value);
+    })
+
+    char** v = ckg_hashmap_get_pointer(map, 0);
+    *v = "changed";
+
+    char* value = ckg_hashmap_get(map, 0);
+
+    ckg_assert(ckg_str_equal(value, ckg_cstr_length(value), CKG_LIT_ARG("changed")));
+
+    ckg_hashmap_iterator(map, int, char*, {
+        CKG_LOG_DEBUG("Key: %d | Value: %s\n", key, value);
+    })
+
+    ckg_hashmap_free(map);
+    CKG_LOG_SUCCESS("how_to_iterate_the_map test passed!\n");
+}
+
 // Combine all tests here
 void ckg_hashmap_test() {
     // DebugMap m = {0};
@@ -405,4 +432,5 @@ void ckg_hashmap_test() {
     test_string_edge_cases();
     test_struct_mutation();
     test_char_star();
+    how_to_iterate_the_map();
 }

@@ -515,6 +515,7 @@
         
         bool ckg_hashmap_has_helper(void* map);
         void ckg_hashmap_get_helper(void* map);
+        void* ckg_hashmap_get_pointer_helper(void* map);
         void ckg_hashmap_put_helper(void* map);
         void ckg_hashmap_pop_helper(void* map);
 
@@ -588,12 +589,40 @@
             (map)->temp_value                   \
         )                                       \
 
+        #define ckg_hashmap_get_pointer(map, key)      \
+        (                                              \
+            (map)->temp_key = (key),                   \
+            ckg_hashmap_get_pointer_helper((u8*)(map)) \
+        )                                              \
+
         #define ckg_hashmap_pop(map, key)       \
         (                                       \
             (map)->temp_key = (key),            \
             ckg_hashmap_pop_helper((u8*)(map)), \
             (map)->temp_value                   \
         )                                       \
+
+        #define ckg_hashmap_iterator(map, KeyType, ValueType, codeblock)  \
+        for (u64 i = 0; i < map->meta.capacity; i++) {                    \
+            if (!map->entries[i].filled || map->entries[i].dead) {        \
+                continue;                                                 \
+            }                                                             \
+                                                                          \
+            KeyType key = map->entries[i].key;                            \
+            ValueType value = map->entries[i].value;                      \
+            codeblock                                                     \
+        }                                                                 \
+
+        #define ckg_hashmap_iterator_pointer(map, KeyType, ValueType, codeblock) \
+        for (int i = 0; i < map->meta.capacity; i++) {                           \
+            if (!map->entries[i].filled || map->entries[i].dead) {               \
+                continue;                                                        \
+            }                                                                    \
+                                                                                 \
+            KeyType key = map->entries[i].key;                                   \
+            ValueType* value = &map->entries[i].value;                           \
+            codeblock                                                            \
+        }                                                                        \
 
         #define ckg_hashmap_free(map)                                 \
         do {                                                          \
@@ -2280,6 +2309,12 @@
             HashMapContext context = ckg_hashmap_get_context(map);
             ckg_assert_msg(*(bool*)(context.entry_filled_address), "The key doesn't exist in the hashmap!\n");
             ckg_memory_copy((u8*)map + context.meta->temp_value_offset, context.meta->value_size, context.entry_value_address, context.meta->value_size);
+        }
+
+        void* ckg_hashmap_get_pointer_helper(void* map) {
+            HashMapContext context = ckg_hashmap_get_context(map);
+            ckg_assert_msg(*(bool*)(context.entry_filled_address), "The key doesn't exist in the hashmap!\n");
+            return context.entry_value_address;
         }
 
         void ckg_hashmap_put_helper(void* map) {
